@@ -5,7 +5,8 @@
 </p>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Go Report Card](https://goreportcard.com/badge/github.com/ziggornif/gimme)](https://goreportcard.com/report/github.com/ziggornif/gimme)
+[![CI](https://github.com/ziggornif/gimme/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ziggornif/gimme/actions/workflows/build.yml)
+[![Go version](https://img.shields.io/github/go-mod/go-version/ziggornif/gimme)](go.mod)
 
 **A self-hosted CDN solution written in Go.**
 
