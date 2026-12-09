@@ -35,15 +35,13 @@ release:
 	cp -R docs templates assets ./dist
 
 .PHONY: test
-test: garage-start
-	@KEY_ID=$$(docker exec $(GARAGE_CONTAINER) /garage key info --show-secret gimme-key | grep 'Key ID'     | awk '{print $$3}') && \
-	 SECRET=$$(docker exec $(GARAGE_CONTAINER) /garage key info --show-secret gimme-key | grep 'Secret key' | awk '{print $$3}') && \
-	 TEST_S3_URL=localhost:3900 TEST_S3_KEY="$$KEY_ID" TEST_S3_SECRET="$$SECRET" \
-	 TEST_S3_BUCKET=gimme TEST_S3_LOCATION=garage \
+test: s3-start
+	@TEST_S3_URL=$(S3_TEST_ENDPOINT) TEST_S3_KEY="$(RUSTFS_ACCESS_KEY)" TEST_S3_SECRET="$(RUSTFS_SECRET_KEY)" \
+	 TEST_S3_BUCKET=gimme TEST_S3_LOCATION=us-east-1 \
 	 go test ./... -coverprofile=coverage.out; \
 	 TEST_EXIT=$$?; \
 	 grep -v "github.com/ziggornif/gimme/test/" coverage.out > coverage.tmp && mv coverage.tmp coverage.out; \
-	 $(MAKE) garage-stop; \
+	 $(MAKE) s3-stop; \
 	 exit $$TEST_EXIT
 
 .PHONY: coverage
@@ -64,67 +62,39 @@ test_coverage_html: test html_coverage
 watch:
 	air -c .air.toml
 
-GARAGE_VERSION ?= v1.3.1
-GARAGE_CONTAINER ?= gimme-garage-test
+RUSTFS_VERSION ?= 1.0.7
+RUSTFS_CONTAINER ?= gimme-rustfs-test
+RUSTFS_ACCESS_KEY ?= gimme-test-key
+RUSTFS_SECRET_KEY ?= gimme-test-secret-for-integration-only
+S3_TEST_PORT ?= 9000
+S3_TEST_ENDPOINT = 127.0.0.1:$(S3_TEST_PORT)
 
-.PHONY: garage-start
-garage-start:
-	@echo "Starting Garage $(GARAGE_VERSION)..."
-	@docker rm -f $(GARAGE_CONTAINER) >/dev/null 2>&1 || true
-	@printf '%s\n' \
-		'metadata_dir = "/var/lib/garage/meta"' \
-		'data_dir     = "/var/lib/garage/data"' \
-		'db_engine    = "sqlite"' \
-		'replication_factor = 1' \
-		'rpc_bind_addr   = "[::]:3901"' \
-		'rpc_public_addr = "127.0.0.1:3901"' \
-		'rpc_secret = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"' \
-		'[s3_api]' \
-		's3_region    = "garage"' \
-		'api_bind_addr = "[::]:3900"' \
-		'[admin]' \
-		'api_bind_addr = "[::]:3903"' \
-		> /tmp/garage.toml
-	@docker run -d --name $(GARAGE_CONTAINER) \
-		-p 3900:3900 -p 3901:3901 -p 3903:3903 \
-		-v /tmp/garage.toml:/etc/garage.toml \
-		--tmpfs /var/lib/garage/meta \
-		--tmpfs /var/lib/garage/data \
-		dxflrs/garage:$(GARAGE_VERSION)
-	@echo "Waiting for Garage to be ready..."
-	@for i in $$(seq 1 15); do \
-		docker exec $(GARAGE_CONTAINER) /garage status >/dev/null 2>&1 && break; \
-		echo "  attempt $$i/15..."; \
-		sleep 2; \
-	done
-	@NODE_ID=$$(docker exec $(GARAGE_CONTAINER) /garage status | grep -oE '[0-9a-f]{16}' | head -1) && \
-		if [ -z "$$NODE_ID" ]; then \
-			echo "ERROR: could not read the Garage node ID"; \
-			docker logs $(GARAGE_CONTAINER); \
-			exit 1; \
-		fi && \
-		docker exec $(GARAGE_CONTAINER) /garage layout assign -z dc1 -c 1G "$$NODE_ID" && \
-		docker exec $(GARAGE_CONTAINER) /garage layout apply --version 1 && \
-		docker exec $(GARAGE_CONTAINER) /garage key create gimme-key && \
-		docker exec $(GARAGE_CONTAINER) /garage bucket create gimme && \
-		docker exec $(GARAGE_CONTAINER) /garage bucket allow --read --write --owner gimme --key gimme-key
-	@echo "Waiting for the S3 API on :3900..."
-	@for i in $$(seq 1 15); do \
-		curl -s -o /dev/null -m 2 http://localhost:3900 && exit 0; \
-		echo "  attempt $$i/15..."; \
+.PHONY: s3-start
+s3-start:
+	@echo "Starting RustFS $(RUSTFS_VERSION)..."
+	@docker rm -fv $(RUSTFS_CONTAINER) >/dev/null 2>&1 || true
+	@docker run -d --name $(RUSTFS_CONTAINER) \
+		-p $(S3_TEST_ENDPOINT):9000 \
+		-e RUSTFS_ACCESS_KEY="$(RUSTFS_ACCESS_KEY)" \
+		-e RUSTFS_SECRET_KEY="$(RUSTFS_SECRET_KEY)" \
+		--tmpfs /data:uid=10001,gid=10001,mode=0750 \
+		rustfs/rustfs:$(RUSTFS_VERSION)
+	@echo "Waiting for the S3 API at $(S3_TEST_ENDPOINT)..."
+	@attempt=1; while [ "$$attempt" -le 15 ]; do \
+		if curl -fsS -o /dev/null --max-time 2 http://$(S3_TEST_ENDPOINT)/health/ready 2>/dev/null; then \
+			echo "RustFS ready."; exit 0; \
+		fi; \
+		echo "  attempt $$attempt/15..."; \
+		attempt=$$((attempt + 1)); \
 		sleep 2; \
 	done; \
-	echo "ERROR: the S3 API on :3900 never answered"; \
-	docker logs $(GARAGE_CONTAINER); \
+	echo "ERROR: the S3 API at $(S3_TEST_ENDPOINT) did not become ready"; \
+	docker logs $(RUSTFS_CONTAINER); \
 	exit 1
-	@echo "Garage ready."
 
-.PHONY: garage-stop
-garage-stop:
-	@echo "Stopping Garage..."
-	@docker rm -f $(GARAGE_CONTAINER) >/dev/null 2>&1 || true
-	@rm -f /tmp/garage.toml 2>/dev/null || true
-	@echo "Done."
+.PHONY: s3-stop
+s3-stop:
+	@docker rm -fv $(RUSTFS_CONTAINER) >/dev/null 2>&1 || true
 
 .PHONY: test-integration
 test-integration: test

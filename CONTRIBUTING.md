@@ -7,7 +7,7 @@ Thank you for your interest in contributing! This guide covers everything you ne
 | Tool | Version | Purpose |
 |------|---------|---------|
 | [Go](https://go.dev/dl/) | 1.26+ | Build and test |
-| [Docker](https://docs.docker.com/get-docker/) | any recent | Integration tests (Garage S3) |
+| [Docker](https://docs.docker.com/get-docker/) | any recent | Integration tests (RustFS S3) |
 | [golangci-lint](https://golangci-lint.run/usage/install/) | latest | Linting |
 | [gosec](https://github.com/securego/gosec#install) | latest | Security audit |
 | [Helm](https://helm.sh/docs/intro/install/) | 3.x | Helm chart tests (optional) |
@@ -21,7 +21,7 @@ cd gimme
 
 # Copy the example config
 cp gimme.example.yml gimme.yml
-# Edit gimme.yml with your local S3/Garage settings
+# Edit gimme.yml with your local S3 settings
 
 # Download dependencies
 go mod download
@@ -29,7 +29,7 @@ go mod download
 # Run unit tests (no S3 required)
 go test $(go list ./... | grep -v 'github.com/ziggornif/gimme/api') -coverprofile=coverage.out
 
-# Run all tests including integration (starts Garage via Docker automatically)
+# Run all tests including integration (starts RustFS via Docker automatically)
 make test
 
 # Build the binary
@@ -112,7 +112,7 @@ test: add coverage for token revocation
 
 - Each package has a `_test.go` file alongside the source.
 - **Unit tests** use mocks (see `test/mocks/`) and require no external dependencies.
-- **Integration tests** (in `api/`) require a live S3 backend — `make test` handles this automatically with Garage running in Docker.
+- **Integration tests** (in `api/`) require a live S3 backend — `make test` handles this automatically with RustFS running in Docker.
 - New features and bug fixes should include tests.
 
 ## Helm Chart
