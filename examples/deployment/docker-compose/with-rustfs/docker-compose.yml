@@ -1,46 +1,37 @@
 services:
-  garage:
-    image: dxflrs/garage:v1.3.1
+  rustfs:
+    image: rustfs/rustfs:1.0.7
     ports:
-      - "3900:3900"
-      - "3903:3903"
+      - "127.0.0.1:9000:9000"
+    environment: &rustfs-credentials
+      # Development defaults. Override both values in production.
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-gimme-dev-key}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-gimme-rustfs-secret-change-in-production}
     volumes:
-      - ./garage.toml:/etc/garage.toml
-      - garage-meta:/var/lib/garage/meta
-      - garage-data:/var/lib/garage/data
+      - rustfs-data:/data
     healthcheck:
-      # /garage status exits 0 once the daemon is up (no shell required in the image)
-      test: ["CMD", "/garage", "status"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 5s
 
-  init-garage:
+  init-rustfs:
     image: alpine:3.21
     depends_on:
-      garage:
+      rustfs:
         condition: service_healthy
     volumes:
-      - ./init-garage.sh:/init-garage.sh:ro
+      - ./init-rustfs.sh:/init-rustfs.sh:ro
       - gimme-config:/gimme-config
     environment:
-      GARAGE_HOST: garage
-      GARAGE_S3_PORT: "3900"
-      GARAGE_ADMIN_PORT: "3903"
-      # Must match admin_token in garage.toml — change in production
-      GARAGE_ADMIN_TOKEN: "gimme-init-token-change-me"
+      <<: *rustfs-credentials
       BUCKET_NAME: gimme
-      KEY_NAME: gimme-key
-      # Capacity in bytes assigned to the Garage node (default: 10 GiB)
-      GARAGE_CAPACITY_BYTES: "10737418240"
-      GARAGE_ZONE: dc1
-      GARAGE_REGION: garage
       GIMME_CONFIG_PATH: /gimme-config/gimme.yml
       # Gimme credentials — override in production
-      GIMME_ADMIN_USER: gimmeadmin
-      GIMME_ADMIN_PASSWORD: gimmeadmin
-      GIMME_SECRET: change_me_use_a_real_secret_32chars
+      GIMME_ADMIN_USER: ${GIMME_ADMIN_USER:-gimmeadmin}
+      GIMME_ADMIN_PASSWORD: ${GIMME_ADMIN_PASSWORD:-gimmeadmin}
+      GIMME_SECRET: ${GIMME_SECRET:-change_me_use_a_real_secret_32chars}
       # OIDC configuration — uncomment and set AUTH_MODE=oidc to enable.
       # Requires the keycloak and keycloak-db services below to be uncommented first.
       # Also add "127.0.0.1 keycloak" to your /etc/hosts so the browser reaches
@@ -52,7 +43,7 @@ services:
       # AUTH_OIDC_REDIRECT_URL: http://localhost:8080/auth/callback
       # TOKEN_STORE_MODE: file, redis, or postgres
       # GIMME_TOKENSTORE_PG_URL: postgres://gimme:gimme_password_change_me@gimme-db:5432/gimme?sslmode=disable
-    entrypoint: ["/bin/sh", "/init-garage.sh"]
+    entrypoint: ["/bin/sh", "/init-rustfs.sh"]
     restart: "no"
 
   redis:
@@ -65,8 +56,8 @@ services:
       retries: 5
 
   # Optional: PostgreSQL for token store (tokenStore.mode: postgres)
-  # Uncomment and set TOKEN_STORE_MODE=postgres + GIMME_TOKENSTORE_POSTGRES_DSN
-  # in init-garage environment.
+  # Uncomment and set TOKEN_STORE_MODE=postgres + GIMME_TOKENSTORE_PG_URL
+  # in init-rustfs environment.
   #
   # gimme-db:
   #   image: postgres:17-alpine
@@ -85,7 +76,7 @@ services:
   # Optional: Keycloak OIDC provider
   # Uncomment the keycloak-db and keycloak services (and the keycloak-db volume at the
   # bottom of this file) to enable OIDC authentication. Then also:
-  #   1. Set AUTH_MODE=oidc and the AUTH_OIDC_* variables on init-garage above.
+  #   1. Set AUTH_MODE=oidc and the AUTH_OIDC_* variables on init-rustfs above.
   #   2. Uncomment the keycloak dependency under gimme.depends_on below.
   #
   # keycloak-db:
@@ -143,7 +134,7 @@ services:
     volumes:
       - gimme-config:/config
     depends_on:
-      init-garage:
+      init-rustfs:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
@@ -177,8 +168,7 @@ services:
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
 
 volumes:
-  garage-meta:
-  garage-data:
+  rustfs-data:
   gimme-config:
   # gimme-db: # Uncomment if PostgreSQL token store is enabled
   # keycloak-db: # Uncomment if Keycloak is enabled

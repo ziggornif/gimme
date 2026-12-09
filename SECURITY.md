@@ -41,7 +41,7 @@ quickly as possible.
 In scope: the gimme server, `gimme-cli`, the upload GitHub Action in
 `upload-action/`, and the official `ziggornif/gimme` Docker image.
 
-Out of scope: vulnerabilities in the S3 backend itself (Garage, Minio, etc.),
+Out of scope: vulnerabilities in the S3 backend itself (RustFS, Garage, Minio, etc.),
 misconfigurations of your own deployment (weak admin password, exposed S3
 credentials, missing TLS), and issues in third-party dependencies that do not
 affect gimme.
