@@ -14,6 +14,13 @@ Thank you for your interest in contributing! This guide covers everything you ne
 
 ## Getting Started
 
+### With Nix
+
+Run `nix develop` from the repository root to load the pinned development
+tools. `make test` also requires a running Docker daemon for Garage.
+
+### Local setup
+
 ```bash
 # Clone the repository
 git clone https://github.com/ziggornif/gimme.git

@@ -20,3 +20,5 @@ dist
 /gimme
 /gimme.yml
 /.worktrees/
+/.direnv/
+/result
