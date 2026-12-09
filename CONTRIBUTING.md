@@ -14,6 +14,14 @@ Thank you for your interest in contributing! This guide covers everything you ne
 
 ## Getting Started
 
+### With Nix
+
+Run `nix develop` from the repository root to load the pinned development
+tools. On Linux, `make test` can run the included RustFS binary without Docker.
+Use `make test S3_MODE=native` to select the binary when Docker is available.
+
+### Local setup
+
 ```bash
 # Clone the repository
 git clone https://github.com/ziggornif/gimme.git
@@ -112,7 +120,7 @@ test: add coverage for token revocation
 
 - Each package has a `_test.go` file alongside the source.
 - **Unit tests** use mocks (see `test/mocks/`) and require no external dependencies.
-- **Integration tests** (in `api/`) require a live S3 backend — `make test` handles this automatically with RustFS running in Docker.
+- **Integration tests** (in `api/`) require a live S3 backend. `make test` starts RustFS automatically.
 - New features and bug fixes should include tests.
 
 ## Helm Chart
