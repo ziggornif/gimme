@@ -69,32 +69,15 @@ RUSTFS_SECRET_KEY ?= gimme-test-secret-for-integration-only
 S3_TEST_PORT ?= 9000
 S3_TEST_ENDPOINT = 127.0.0.1:$(S3_TEST_PORT)
 
-.PHONY: s3-start
-s3-start:
-	@echo "Starting RustFS $(RUSTFS_VERSION)..."
-	@docker rm -fv $(RUSTFS_CONTAINER) >/dev/null 2>&1 || true
-	@docker run -d --name $(RUSTFS_CONTAINER) \
-		-p $(S3_TEST_ENDPOINT):9000 \
-		-e RUSTFS_ACCESS_KEY="$(RUSTFS_ACCESS_KEY)" \
-		-e RUSTFS_SECRET_KEY="$(RUSTFS_SECRET_KEY)" \
-		--tmpfs /data:uid=10001,gid=10001,mode=0750 \
-		rustfs/rustfs:$(RUSTFS_VERSION)
-	@echo "Waiting for the S3 API at $(S3_TEST_ENDPOINT)..."
-	@attempt=1; while [ "$$attempt" -le 15 ]; do \
-		if curl -fsS -o /dev/null --max-time 2 http://$(S3_TEST_ENDPOINT)/health/ready 2>/dev/null; then \
-			echo "RustFS ready."; exit 0; \
-		fi; \
-		echo "  attempt $$attempt/15..."; \
-		attempt=$$((attempt + 1)); \
-		sleep 2; \
-	done; \
-	echo "ERROR: the S3 API at $(S3_TEST_ENDPOINT) did not become ready"; \
-	docker logs $(RUSTFS_CONTAINER); \
-	exit 1
+# Keep Docker as the default when its daemon is available.
+S3_MODE ?= auto
 
-.PHONY: s3-stop
-s3-stop:
-	@docker rm -fv $(RUSTFS_CONTAINER) >/dev/null 2>&1 || true
+.PHONY: s3-start s3-stop
+s3-start s3-stop:
+	@S3_MODE="$(S3_MODE)" S3_TEST_PORT="$(S3_TEST_PORT)" \
+		RUSTFS_VERSION="$(RUSTFS_VERSION)" RUSTFS_CONTAINER="$(RUSTFS_CONTAINER)" \
+		RUSTFS_ACCESS_KEY="$(RUSTFS_ACCESS_KEY)" RUSTFS_SECRET_KEY="$(RUSTFS_SECRET_KEY)" \
+		sh scripts/s3-test.sh $(@:s3-%=%)
 
 .PHONY: test-integration
 test-integration: test

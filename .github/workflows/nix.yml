@@ -16,6 +16,8 @@ jobs:
           nix develop --no-update-lock-file -c go version
           nix develop --no-update-lock-file -c make build
       - name: Test
+        env:
+          S3_MODE: native
         run: nix develop --no-update-lock-file -c make test
       - name: Lint
         run: nix develop --no-update-lock-file -c make lint

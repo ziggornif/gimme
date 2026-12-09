@@ -14,6 +14,7 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
+              curl
               go_1_26
               golangci-lint
               gnumake
@@ -22,7 +23,11 @@
               coreutils
               gawk
               gnugrep
-            ];
+            ] ++ pkgs.lib.optionals (
+              pkgs.stdenv.hostPlatform.isLinux
+              && pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.rustfs
+              && !(pkgs.rustfs.meta.broken or false)
+            ) [ pkgs.rustfs ];
 
             GOTOOLCHAIN = "local";
           };
