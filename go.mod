@@ -14,7 +14,7 @@ require (
 require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/andybalholm/brotli v1.3.0
-	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/pashagolub/pgxmock/v6 v6.0.0
