@@ -25,7 +25,7 @@ Upload ZIP packages and serve static assets (JS, CSS, images, …) via a simple 
   - [Serve flow](#serve-flow)
 - [Quick Start](#quick-start)
   - [With a managed S3 provider](#with-a-managed-s3-provider-aws-r2-scaleway-)
-  - [With Garage (self-hosted S3)](#with-garage-self-hosted-s3)
+  - [With RustFS (self-hosted S3)](#with-rustfs-self-hosted-s3)
   - [From source](#from-source)
 - [Configuration](#configuration)
 - [API Usage](#api-usage)
@@ -114,19 +114,19 @@ s3:
 
 > See [with-managed-s3/](examples/deployment/docker-compose/with-managed-s3/) for a ready-to-use Docker Compose example with monitoring included.
 
-### With Garage (self-hosted S3)
+### With RustFS (self-hosted S3)
 
-If you also want to self-host the object storage, [Garage](https://garagehq.deuxfleurs.fr/) is a lightweight S3-compatible store that runs alongside gimme. The stack provisions itself automatically — no manual setup needed.
+If you also want to self-host the object storage, [RustFS](https://rustfs.com/) is an S3-compatible store that runs alongside gimme. The stack provisions itself automatically — no manual setup needed.
 
 ```bash
-cd examples/deployment/docker-compose/with-garage
+cd examples/deployment/docker-compose/with-rustfs
 docker compose up -d
 ```
 
 Gimme will be available at <http://localhost:8080>.  
-The `init-garage` service creates the bucket and writes the config automatically.
+The `init-rustfs` service creates the bucket and writes the config automatically.
 
-> See [with-garage/README.md](examples/deployment/docker-compose/with-garage/README.md) for configuration details.
+> See [with-rustfs/README.md](examples/deployment/docker-compose/with-rustfs/README.md) for configuration details.
 
 ### From source
 
@@ -160,8 +160,8 @@ s3:
   key: your-access-key
   secret: your-secret-key
   bucketName: gimme
-  location: garage          # use region name matching your backend
-  ssl: false                # default is true; set false for local backends (Garage, dev)
+  location: us-east-1       # use region name matching your backend
+  ssl: false                # default is true; set false for local development
 # metrics: true             # optional — expose /metrics (Prometheus), defaults to true
 
 # Token store: "file" (default, no external dependency), "redis", or "postgres"
@@ -234,7 +234,7 @@ docker run -p 8080:8080 \
   -e GIMME_S3_URL=your.s3.endpoint \
   -e GIMME_S3_KEY=your-access-key \
   -e GIMME_S3_SECRET=your-secret-key \
-  -e GIMME_S3_LOCATION=garage \
+  -e GIMME_S3_LOCATION=us-east-1 \
   ziggornif/gimme
 ```
 
@@ -310,8 +310,8 @@ auth:
 3. Copy the client secret → set it as `auth.oidc.client_secret`
 4. Create users in the realm — they will be able to log in to `/admin`
 
-> The Docker Compose `with-garage` example includes a commented-out Keycloak service.
-> See `examples/deployment/docker-compose/with-garage/README.md` for step-by-step instructions.
+> The Docker Compose `with-rustfs` example includes a commented-out Keycloak service.
+> See `examples/deployment/docker-compose/with-rustfs/README.md` for step-by-step instructions.
 
 ---
 
@@ -550,7 +550,7 @@ The [`examples/deployment`](examples/deployment) directory contains ready-to-use
 | Stack                       | Path                                                         | Description                                              |
 |-----------------------------|--------------------------------------------------------------|----------------------------------------------------------|
 | Docker Compose + managed S3 | [`with-managed-s3/`](examples/deployment/docker-compose/with-managed-s3/) | gimme + any cloud S3 provider (AWS, OVH, Scaleway, Cellar, …) + monitoring |
-| Docker Compose + Garage     | [`with-garage/`](examples/deployment/docker-compose/with-garage/) | Self-provisioning stack with self-hosted Garage + monitoring |
+| Docker Compose + RustFS     | [`with-rustfs/`](examples/deployment/docker-compose/with-rustfs/) | Self-provisioning stack with self-hosted RustFS + monitoring |
 | Kubernetes                  | [`kubernetes/`](examples/deployment/kubernetes/)             | Namespace, Deployment, Service, Ingress                  |
 | systemd                     | [`systemd/`](examples/deployment/systemd/)                   | Linux systemd unit file                                  |
 
@@ -646,7 +646,7 @@ cache:
 
 #### Docker Compose example
 
-A ready-to-use stack with Garage + Valkey is available in [`examples/deployment/docker-compose/with-garage/`](examples/deployment/docker-compose/with-garage/). Add the following to your `gimme.yml` to enable the cache:
+A ready-to-use stack with RustFS + Valkey is available in [`examples/deployment/docker-compose/with-rustfs/`](examples/deployment/docker-compose/with-rustfs/). Add the following to your `gimme.yml` to enable the cache:
 
 ```yaml
 redis_url: redis://valkey:6379
@@ -692,7 +692,7 @@ In addition to the standard Go runtime and process metrics (goroutines, memory, 
 
 ---
 
-A pre-configured Prometheus + Grafana stack is bundled in both Docker Compose examples (`with-garage/` and `with-managed-s3/`). Each stack includes its own `monitoring/` directory with the Prometheus config and Grafana dashboard.
+A pre-configured Prometheus + Grafana stack is bundled in both Docker Compose examples (`with-rustfs/` and `with-managed-s3/`). Each stack includes its own `monitoring/` directory with the Prometheus config and Grafana dashboard.
 
 Once a stack is running:
 
