@@ -433,7 +433,7 @@ curl -X POST https://cdn.example.com/packages \
                             </div>
                             <h3>Docker & Kubernetes ready</h3>
                             <p>
-                                Pre-built image, Compose stacks with Garage +
+                                Pre-built image, Compose stacks with RustFS +
                                 monitoring, Kubernetes manifests and Helm chart
                                 included.
                             </p>
@@ -658,10 +658,10 @@ my-lib@2.1.1/my-lib.min.js   ← next patch</code></pre>
                             class="tab active"
                             role="tab"
                             aria-selected="true"
-                            aria-controls="tab-garage"
-                            id="btn-garage"
+                            aria-controls="tab-rustfs"
+                            id="btn-rustfs"
                         >
-                            Garage (self-hosted)
+                            RustFS (self-hosted)
                         </button>
                         <button
                             class="tab"
@@ -684,31 +684,29 @@ my-lib@2.1.1/my-lib.min.js   ← next patch</code></pre>
                     </div>
 
                     <div
-                        id="tab-garage"
+                        id="tab-rustfs"
                         class="tab-content active"
                         role="tabpanel"
-                        aria-labelledby="btn-garage"
+                        aria-labelledby="btn-rustfs"
                         tabindex="0"
                     >
                         <p>
                             <a
-                                href="https://garagehq.deuxfleurs.fr/"
+                                href="https://rustfs.com/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                >Garage</a
+                                >RustFS</a
                             >
-                            is a lightweight open-source S3 store. The stack
+                            is an open-source S3-compatible store. The stack
                             provisions itself — no manual bucket or key setup
                             needed.
                         </p>
                         <pre><code class="language-bash">git clone https://github.com/ziggornif/gimme
-cd gimme/examples/deployment/docker-compose/with-garage
+cd gimme/examples/deployment/docker-compose/with-rustfs
 docker compose up -d</code></pre>
                         <p>
                             Gimme starts at <code>http://localhost:8080</code>.
-                            Prometheus and Grafana are included. An optional
-                            Valkey cache is pre-configured — just enable it in
-                            <code>gimme.yml</code>.
+                            Prometheus and Grafana are included. The Valkey cache is enabled by default.
                         </p>
                         <div class="callout callout-info">
                             <svg
@@ -727,7 +725,7 @@ docker compose up -d</code></pre>
                                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
                             </svg>
                             <span
-                                >The <code>init-garage</code> service creates
+                                >The <code>init-rustfs</code> service creates
                                 the bucket and writes the configuration
                                 automatically on first run.</span
                             >
@@ -955,8 +953,8 @@ s3:
   key: your-access-key
   secret: your-secret-key
   bucketName: gimme
-  location: garage       # region as defined by your backend
-  ssl: false             # set false for local Garage
+  location: us-east-1    # region as defined by your backend
+  ssl: false             # set false for local RustFS
 metrics: true            # expose /metrics (Prometheus)
 
 # Token store: "file" (default), "redis", or "postgres"
@@ -1013,7 +1011,7 @@ metrics: true            # expose /metrics (Prometheus)
                                 </tr>
                                 <tr>
                                     <td><code>s3.url</code></td>
-                                    <td>S3 / Garage endpoint URL</td>
+                                    <td>S3 endpoint URL</td>
                                     <td>
                                         <span class="badge-required"
                                             >required</span
@@ -1045,7 +1043,7 @@ metrics: true            # expose /metrics (Prometheus)
                                 </tr>
                                 <tr>
                                     <td><code>s3.location</code></td>
-                                    <td>S3 region / Garage zone</td>
+                                    <td>S3 region</td>
                                     <td>
                                         <span class="badge-required"
                                             >required</span
@@ -1288,16 +1286,16 @@ metrics: true            # expose /metrics (Prometheus)
                                 <span class="deploy-icon" aria-hidden="true"
                                     >🐳</span
                                 >
-                                <h3>Docker Compose + Garage</h3>
+                                <h3>Docker Compose + RustFS</h3>
                             </div>
                             <p>
-                                Zero-setup stack with self-hosted Garage
+                                Zero-setup stack with self-hosted RustFS
                                 storage, Valkey cache and Prometheus/Grafana
                                 monitoring bundled in.
                             </p>
                             <a
                                 class="deploy-link"
-                                href="https://github.com/ziggornif/gimme/tree/main/examples/deployment/docker-compose/with-garage"
+                                href="https://github.com/ziggornif/gimme/tree/main/examples/deployment/docker-compose/with-rustfs"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >

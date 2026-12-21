@@ -2,7 +2,7 @@ suite: configmap tests
 templates:
   - templates/configmap.yaml
 set:
-  s3.url: "http://garage:3900"
+  s3.url: "http://s3.example.test:9000"
   credentials.secret: "test-secret"
   credentials.admin.user: "admin"
   credentials.admin.password: "admin-pass"
@@ -18,7 +18,7 @@ tests:
     asserts:
       - matchRegex:
           path: data["gimme.yml"]
-          pattern: "url: \"http://garage:3900\""
+          pattern: "url: \"http://s3.example.test:9000\""
       - matchRegex:
           path: data["gimme.yml"]
           pattern: "bucketName: \"gimme\""
