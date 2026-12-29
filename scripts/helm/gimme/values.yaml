@@ -60,14 +60,14 @@ credentials:
   admin:
     user: ""
     password: ""
-  # S3 / Garage / Minio credentials
+  # S3-compatible backend credentials
   s3:
     key: ""
     secret: ""
   # OIDC client secret — required when auth.mode is "oidc"
   oidcClientSecret: ""
 
-# S3 / Garage configuration (non-sensitive, stored in ConfigMap)
+# S3-compatible backend configuration (non-sensitive, stored in ConfigMap)
 s3:
   url: ""
   bucketName: gimme

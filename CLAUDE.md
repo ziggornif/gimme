@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Gimme** is a self-hosted CDN (Content Delivery Network) solution written in Go. It allows uploading packages (ZIP archives) and serving static assets (JS, CSS, images, etc.) via a REST API, backed by any S3-compatible object storage — primarily [Garage HQ](https://garagehq.deuxfleurs.fr/) or [Minio](https://min.io/) via the Minio Go SDK.
+**Gimme** is a self-hosted CDN (Content Delivery Network) solution written in Go. It allows uploading packages (ZIP archives) and serving static assets (JS, CSS, images, etc.) via a REST API, backed by any S3-compatible object storage — including [Garage HQ](https://garagehq.deuxfleurs.fr/) or [Minio](https://min.io/) via the Minio Go SDK.
 
 - **Module**: `github.com/ziggornif/gimme`
 - **Go version**: 1.26+
@@ -58,7 +58,7 @@ Semver partial versions are supported (e.g., `awesome-lib@1.0` resolves to the l
 make build              # Build Linux amd64 binary + dist/
 make build-cli          # Build the gimme-cli upload binary
 make upload-action-sim  # Simulate the Action download and upload path
-make test               # Start Garage, run all tests (unit + integration), stop Garage
+make test               # Start RustFS, run all tests (unit + integration), stop RustFS
 make coverage           # View coverage report (requires make test first)
 make watch              # Live reload (requires air)
 make audit              # Security audit (requires gosec)
@@ -132,7 +132,7 @@ Custom error type `GimmeError` (`internal/errors/business-error.go`) implements 
 
 Tests use `github.com/stretchr/testify`. Each package has a `_test.go` file alongside the source.
 
-Integration tests (in `api/`) run unconditionally and require a live S3 backend — `make test` handles starting/stopping Garage automatically.
+Integration tests (in `api/`) run unconditionally and require a live S3 backend — `make test` handles starting/stopping RustFS automatically.
 
 Unit tests only (no S3 required):
 

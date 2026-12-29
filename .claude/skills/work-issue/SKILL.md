@@ -68,7 +68,7 @@ panic: httptest: failed to listen on a port:
        listen tcp6 [::1]:0: bind: operation not permitted
 ```
 
-That hits `api/` and `internal/storage/` (both use `httptest.NewServer`) plus the Redis and listener tests. Pre-starting Garage does not help — the wall is `bind`, not Docker. `gofmt -l .` and `make build` are the only checks worth asking Codex for.
+That hits `api/` and `internal/storage/` (both use `httptest.NewServer`) plus the Redis and listener tests. Pre-starting RustFS does not help — the wall is `bind`, not Docker. `gofmt -l .` and `make build` are the only checks worth asking Codex for.
 
 If the issue is too thin to write such a prompt, that is a planning defect. Fix the issue, don't fill the gap from memory.
 
@@ -85,7 +85,7 @@ Then dispatch a **Sonnet agent** to run the gate. It has an ordinary shell, so D
 ```bash
 gofmt -l .              # must output nothing
 golangci-lint run ./...
-make test               # starts and stops Garage
+make test               # starts and stops RustFS
 make build
 ```
 
