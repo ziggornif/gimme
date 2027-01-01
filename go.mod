@@ -3,8 +3,8 @@ module github.com/ziggornif/gimme
 go 1.26.10
 
 require (
-	github.com/gin-contrib/cors v1.7.12
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-contrib/cors v1.7.13
+	github.com/gin-gonic/gin v1.13.0
 	github.com/golang-jwt/jwt/v4 v4.5.2
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/sabhiram/go-gitignore v0.0.0-20210923224102-525f6e181f06
